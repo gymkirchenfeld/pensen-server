@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2022 - 2025 by Sebastian Forster, Stefan Rothe
+ * Copyright (C) 2022 - 2026 by Sebastian Forster, Stefan Rothe
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -20,6 +20,7 @@ import ch.kinet.Mail;
 import ch.kinet.http.MicrosoftKeys;
 import ch.kinet.http.Request;
 import ch.kinet.http.Response;
+import ch.kinet.sql.SqlException;
 import ch.kinet.http.ServerImplementation;
 import ch.kinet.pensen.data.Account;
 import ch.kinet.pensen.data.PensenData;
@@ -29,6 +30,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.security.PublicKey;
+import java.sql.SQLException;
 
 public final class Server implements ServerImplementation<Authorisation> {
 
@@ -110,6 +112,10 @@ public final class Server implements ServerImplementation<Authorisation> {
         logException(exception);
         sendExceptionMail(exception);
 
+        // Terminate process when DB connection is lost.
+        if (exception instanceof SqlException || exception.getCause() instanceof SqlException) {
+            System.exit(1);
+        }
     }
 
     private void logException(Throwable exception) {
